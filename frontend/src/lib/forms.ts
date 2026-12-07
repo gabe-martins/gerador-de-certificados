@@ -6,6 +6,16 @@ export const uuid = () =>
   );
 export const shortDate = (value: string) =>
   value ? value.split("-").reverse().join("/") : "—";
+// Day/month/year, with "/", "-" or only digits, to ISO. Returns "" if impossible.
+export const parseDate = (text: string) => {
+  const parts =
+    /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text) ||
+    /^(\d{2})(\d{2})(\d{4})$/.exec(text);
+  if (!parts) return "";
+  const iso = `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
+  const date = new Date(`${iso}T00:00:00Z`);
+  return !isNaN(+date) && date.toISOString().startsWith(iso) ? iso : "";
+};
 export const localToday = (timeZone = "America/Sao_Paulo") =>
   new Intl.DateTimeFormat("en-CA", {
     timeZone,

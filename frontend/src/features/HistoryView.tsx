@@ -4,6 +4,7 @@ import type { Row, Model, Past } from "../lib/types";
 
 import { api } from "../lib/api";
 import { shortDate } from "../lib/forms";
+import { DateInput } from "../components/DateInput";
 import { ErrorBox, Modal, Pagination } from "../components/ui";
 import { ModelBadge } from "../components/CertificateFields";
 
@@ -120,22 +121,20 @@ export function HistoryView({
         </label>
         <label>
           Data de
-          <input
-            type="date"
+          <DateInput
             value={from}
-            onChange={(e) => {
-              setFrom(e.target.value);
+            onChange={(value) => {
+              setFrom(value);
               setPage(1);
             }}
           />
         </label>
         <label>
           Até
-          <input
-            type="date"
+          <DateInput
             value={to}
-            onChange={(e) => {
-              setTo(e.target.value);
+            onChange={(value) => {
+              setTo(value);
               setPage(1);
             }}
           />

@@ -57,7 +57,8 @@ export function Preferences({
       const url = URL.createObjectURL(await response.blob()),
         a = document.createElement("a");
       a.href = url;
-      a.download = `backup_${profile.id}_${localToday(profile.timezone)}.zip`;
+      const today = localToday(profile.timezone).split("-").reverse().join("-");
+      a.download = `backup_${profile.id}_${today}.zip`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (e: any) {

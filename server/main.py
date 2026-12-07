@@ -393,7 +393,7 @@ def create_app(data_dir=None, profile=None):
                 manifest["profiles/default.json"] = hashlib.sha256(default_content).hexdigest()
                 z.writestr("manifesto.json", json.dumps({"version": 2, "profile": profile.id, "database": database_name, "template_version": VERSION, "sha256": manifest}, indent=2))
                 z.writestr("RESTAURAR.txt", "Pare a aplicação. Guarde a pasta data atual. Restaure data/ no diretório de dados do perfil; restaure profiles/ e assets/ na raiz do projeto. Selecione o perfil indicado em manifesto.json antes de iniciar. Consulte docs/profiles.md.\n")
-            return Response(output.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="backup_{profile.id}_{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.zip"'})
+            return Response(output.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="backup_{profile.id}_{datetime.now().strftime("%d-%m-%Y_%H-%M-%S")}.zip"'})
 
     dist = ROOT / "frontend" / "dist"
     if dist.exists():
