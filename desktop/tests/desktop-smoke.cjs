@@ -9,6 +9,9 @@ const root = path.resolve(__dirname, "../..");
 const testHome = fs.mkdtempSync(path.join(os.tmpdir(), "Pagels portátil "));
 const output = path.join(root, "outputs/windows/validation");
 fs.mkdirSync(output, { recursive: true });
+// An existing (empty) database keeps the "previous version" question from blocking the test.
+fs.mkdirSync(path.join(testHome, "data"));
+fs.writeFileSync(path.join(testHome, "data", "pagels.sqlite3"), "");
 let application;
 const errors = [];
 

@@ -6,7 +6,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 const readline = require("node:readline");
-const { portablePaths, prepareDirectories, isLocalURL, allowRequest, isCertificatePDF } = require("./runtime.cjs");
+const { portablePaths, prepareDirectories, hasHistory, importData, isLocalURL, allowRequest, isCertificatePDF } = require("./runtime.cjs");
 
 app.setName("Pagels Certificados");
 app.commandLine.appendSwitch("lang", "pt-BR");
@@ -147,6 +147,28 @@ function createMenu() {
   ]));
 }
 
+// First opening of a new folder: bring the history from the previous version.
+async function offerImport() {
+  while (!hasHistory(paths)) {
+    const { response } = await dialog.showMessageBox({
+      type: "question", title: "Pagels Certificados", message: "Você já usava uma versão anterior?",
+      detail: "Para manter seu histórico, feche a versão anterior e escolha a pasta dela. Os arquivos são copiados; a pasta anterior não é alterada.",
+      buttons: ["Escolher a pasta anterior", "Começar do zero", "Sair"], defaultId: 0, cancelId: 2, noLink: true,
+    });
+    if (response !== 0) return response === 1;
+    const chosen = await dialog.showOpenDialog({ title: "Pasta da versão anterior", properties: ["openDirectory"] });
+    if (chosen.canceled) continue;
+    try {
+      const count = importData(chosen.filePaths[0], paths);
+      await dialog.showMessageBox({ type: "info", title: "Pagels Certificados", message: "Histórico importado.",
+        detail: `Arquivos PDF copiados: ${count}. Confira o Histórico antes de apagar a pasta anterior.` });
+    } catch (error) {
+      dialog.showErrorBox("Não foi possível importar o histórico", error.message);
+    }
+  }
+  return true;
+}
+
 async function boot() {
   if (directoryError) {
     dialog.showErrorBox("Pasta sem permissão de gravação", "Extraia o ZIP para uma pasta em que você possa salvar arquivos, como Documentos. Mantenha todos os arquivos juntos.\n\n" + directoryError.message);
@@ -154,6 +176,10 @@ async function boot() {
     return;
   }
   if (!ownsLock) return;
+  if (!(await offerImport())) {
+    app.quit();
+    return;
+  }
   origin = await startBackend();
   if (stopping) return;
   configureSession();

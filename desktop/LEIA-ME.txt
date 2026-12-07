@@ -48,9 +48,13 @@ restaurar modelos de outra versão exige conferir o perfil e a compatibilidade.
 O backup é complementar à cópia da pasta inteira com o aplicativo fechado.
 
 ATUALIZAR
-Faça backup. Feche o aplicativo. Extraia a nova versão em outra pasta e copie
-a pasta data da versão anterior. Mantenha a pasta anterior até conferir o
-histórico e a abertura dos PDFs na nova versão.
+Faça backup. Feche o aplicativo. Extraia a nova versão em outra pasta e abra.
+Quando ela perguntar se você já usava uma versão anterior, clique em
+"Escolher a pasta anterior" e selecione a pasta antiga. O histórico, os PDFs e
+as preferências são copiados; a pasta antiga não é alterada. Mantenha-a até
+conferir o histórico e a abertura dos PDFs na nova versão.
+Se escolheu "Começar do zero" por engano, feche, apague essa pasta NOVA e
+extraia o ZIP outra vez, desde que ainda não tenha emitido nada nela.
 
 IMPRIMIR
 Use Imprimir após emitir ou no histórico. O PDF abre em outra janela.

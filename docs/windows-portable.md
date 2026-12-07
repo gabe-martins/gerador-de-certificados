@@ -10,8 +10,8 @@ fontes e os 23 modelos originais. A base desta implementação é o commit
 O build gera `outputs/windows/Pagels-Certificados-1.1.0-windows-x64-portable.zip`.
 A branch guarda o código e a documentação. O ZIP é um arquivo gerado localmente
 e fica fora do Git. Para as telas e os passos de emissão, consulte o
-[manual de uso ilustrado](Manual-de-Uso-Pagels-Certificados.pdf), que ainda
-não descreve a exclusão de certificados, incluída na versão 1.1.0.
+[manual de uso ilustrado](Manual-de-Uso-Pagels-Certificados.pdf), que se aplica à
+versão 1.1.0.
 
 Extraia a pasta inteira e abra **Pagels Certificados.exe** no Windows 10/11 x64.
 Não há instalador, pedido de administrador ou download de dependências na
@@ -72,8 +72,9 @@ servidor web. Nenhum dado real ou backup local é incluído na distribuição.
 
 Para transportar, feche o aplicativo e copie a pasta inteira. Faça backups em
 outro dispositivo. Para atualizar, faça backup, feche a aplicação, extraia a
-nova edição em outra pasta e copie `data/`; confira o histórico antes de remover
-a edição antiga. As instruções de restauração estão em `desktop/LEIA-ME.txt`.
+nova edição em outra pasta, abra e escolha a pasta anterior quando solicitado;
+o aplicativo copia o histórico sem alterar a origem. Confira o histórico antes
+de remover a edição antiga. As instruções de restauração estão em `desktop/LEIA-ME.txt`.
 
 O menu **Arquivo** também permite criar backup e abrir as pastas de dados e
 arquivos exportados. O botão **Imprimir** abre o PDF original no visualizador

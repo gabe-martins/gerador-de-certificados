@@ -5,6 +5,8 @@
 - O Histórico permite excluir um certificado, com confirmação, ou todo o
   histórico, com aviso e confirmação digitando `sim`.
 - A exclusão não pode ser desfeita. As configurações são preservadas.
+- Na primeira abertura, o aplicativo oferece importar o histórico da pasta de
+  uma versão anterior, sem alterar essa pasta.
 
 ## 1.0.1
 
