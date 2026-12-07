@@ -6,6 +6,7 @@ import { api, json } from "../lib/api";
 import { localToday } from "../lib/forms";
 import { ErrorBox } from "../components/ui";
 import { desktop } from "../lib/desktop";
+import { Signature } from "./Signature";
 
 import {
   Settings,
@@ -134,6 +135,7 @@ export function Preferences({
           O backup inclui os dados e os arquivos do perfil ativo.
         </p>
       </section>
+      <Signature />
       {error && (
         <div className="batch-full">
           <ErrorBox>{error}</ErrorBox>
