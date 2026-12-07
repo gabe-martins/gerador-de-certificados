@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import pytest
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
+from PIL import Image
 from pypdf import PdfReader
 
 from server.main import create_app
@@ -317,3 +318,18 @@ def test_delete_history_requires_confirmation_and_keeps_settings(client, tmp_pat
     assert client.get("/api/emissoes").json()["total"] == 0
     assert not list((tmp_path / "pdfs").iterdir())
     assert client.get("/api/configuracoes").json() == {"cidade": "Lages", "uf": "SC"}
+
+
+def test_pagels_signature_is_replaced_not_added(client):
+    def signature_sizes():
+        content = client.post("/api/preview", json={}).content
+        return sorted(i.image.size for i in PdfReader(io.BytesIO(content)).pages[0].images)
+
+    assert (760, 298) in signature_sizes()
+    total = len(signature_sizes())
+    upload = io.BytesIO()
+    Image.new("RGB", (300, 100), "navy").save(upload, "PNG")
+    assert client.put("/api/assinatura", files={"file": ("a.png", upload.getvalue())}).status_code == 200
+    assert len(signature_sizes()) == total and (760, 298) not in signature_sizes()
+    client.delete("/api/assinatura")
+    assert (760, 298) in signature_sizes()

@@ -35,6 +35,7 @@
       "locale": "pt-BR"
     }
   },
+  "signature": {"x_pt": 290.976, "y_pt": 109.587, "width_pt": 248.967, "height_pt": 97.597, "default": "assinatura.png"},
   "fields": [
     {
       "name": "nome_aluno",
