@@ -60,7 +60,7 @@ async function download(page, link, filename) {
     await page.getByLabel("Nome do aluno", { exact: true }).fill("João Antônio da Silva");
     await page.getByLabel("Cidade", { exact: true }).filter({ visible: true }).fill("São José");
     await page.getByLabel("UF").filter({ visible: true }).selectOption("SC");
-    await page.getByLabel("Data da graduação", { exact: true }).filter({ visible: true }).fill("2026-11-03");
+    await page.getByLabel("Data da graduação", { exact: true }).filter({ visible: true }).fill("03/11/2026");
     await page.locator(".preview-surface canvas").waitFor({ state: "visible" });
     await page.waitForFunction(() => {
       const canvas = document.querySelector(".preview-surface canvas");

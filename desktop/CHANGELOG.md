@@ -6,6 +6,8 @@
   brilho, contraste, posição e prévia. O tamanho é fixo e o fundo branco fica
   transparente. A assinatura original pode ser restaurada.
 - A assinatura enviada fica no banco: entra no backup e segue na importação.
+- Os campos de data mostram sempre dia/mês/ano, e o nome do backup usa
+  dia-mês-ano.
 
 ## 1.1.0
 
