@@ -278,3 +278,42 @@ def test_new_template_updates_do_not_recreate_historical_pdfs(client, tmp_path):
     path = tmp_path/'pdfs'/f'{issued["id"]}.pdf'
     path.write_bytes(old_content)
     assert client.get(issued['pdf_url']).content == old_content
+
+
+def pdf_text(content):
+    return " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+
+
+def test_delete_one_certificate_keeps_the_others(client, tmp_path):
+    names = ["Ana Primeira", "Bruno Excluido", "Carla Terceira"]
+    issued = emit(client, [row(nome_aluno=name) for name in names]).json()
+    url = f'/api/emissoes/{issued["id"]}/certificados'
+    path = tmp_path / "pdfs" / f'{issued["id"]}.pdf'
+    assert client.delete(f"{url}/1").status_code == 200
+    assert client.delete(f"{url}/1").status_code == 404
+    assert "Bruno" not in pdf_text(path.read_bytes())
+    assert client.get(f"{url}/1/pdf").status_code == 404
+    assert "Carla Terceira" in pdf_text(client.get(f"{url}/2/pdf").content)
+    batch = client.get(issued["pdf_url"]).content
+    assert len(PdfReader(io.BytesIO(batch)).pages) == 2
+    assert "Ana Primeira" in pdf_text(batch) and "Carla Terceira" in pdf_text(batch)
+    archive = ZipFile(io.BytesIO(client.get(issued["zip_url"]).content))
+    assert [pdf_text(archive.read(n)).count("Carla") > 0 for n in archive.namelist()] == [False, True]
+    assert [i["job_count"] for i in client.get("/api/emissoes").json()["items"]] == [2, 2]
+    # Removing the rest removes the issuance and its file.
+    assert client.delete(f"{url}/0").status_code == 200
+    assert client.delete(f"{url}/2").status_code == 200
+    assert not path.exists()
+    assert client.get(issued["pdf_url"]).status_code == 404
+
+
+def test_delete_history_requires_confirmation_and_keeps_settings(client, tmp_path):
+    emit(client)
+    client.put("/api/configuracoes", json={"cidade": "Lages", "uf": "SC"})
+    for url in ("/api/emissoes", "/api/emissoes?confirmacao=nao"):
+        assert client.delete(url).status_code == 422
+    assert client.get("/api/emissoes").json()["total"] == 1
+    assert client.delete("/api/emissoes?confirmacao=sim").json() == {"deleted": 1}
+    assert client.get("/api/emissoes").json()["total"] == 0
+    assert not list((tmp_path / "pdfs").iterdir())
+    assert client.get("/api/configuracoes").json() == {"cidade": "Lages", "uf": "SC"}

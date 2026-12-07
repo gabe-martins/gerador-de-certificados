@@ -17,8 +17,8 @@ from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
 from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from pypdf import PdfReader
-from .pdf_engine import CertificateEngine, UFS, single_page, filename, duplicate_key, clean, normalized
+from pypdf import PdfReader, PdfWriter
+from .pdf_engine import CertificateEngine, UFS, single_page, without_page, filename, duplicate_key, clean, normalized
 from .profiles import ROOT, FONT_DIR, DEFAULT_SETTINGS, load_profile, env
 from .imports import parse_import, template_xlsx, MAX_ROWS
 from .storage import CertificateStore
@@ -86,6 +86,17 @@ def create_app(data_dir=None, profile=None):
 
     def job_result(job):
         return {k: job[k] for k in ("id", "created_at", "count", "template_version")} | {"pdf_url": f'/api/emissoes/{job["id"]}/pdf', "zip_url": f'/api/emissoes/{job["id"]}/zip'}
+
+    def write_pdf(path, content):
+        partial = path.with_suffix(".partial")
+        try:
+            with partial.open("wb") as handle:
+                handle.write(content)
+                handle.flush()
+                os.fsync(handle.fileno())
+            partial.replace(path)
+        finally:
+            partial.unlink(missing_ok=True)
 
     @app.get("/api/health")
     def health():
@@ -173,13 +184,8 @@ def create_app(data_dir=None, profile=None):
                 "created_at": datetime.now(ZoneInfo(profile.config["timezone"])).isoformat(), "template_version": VERSION, "count": len(rows)}
             content = generate(rows)
             path = data / "pdfs" / f"{job_id}.pdf"
-            partial = path.with_suffix(".partial")
             try:
-                with partial.open("wb") as handle:
-                    handle.write(content)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                partial.replace(path)
+                write_pdf(path, content)
                 conn.execute("INSERT INTO jobs VALUES(:id,:request_id,:payload_hash,:created_at,:template_version,:count)", job)
                 for i, row in enumerate(rows):
                     conn.execute("INSERT INTO certificates VALUES(?,?,?,?,?,?,?,?)", (job_id, i, row["nome_aluno"], row["cidade"], row["uf"], row["data"], row["modelo_id"], duplicate_key(row)))
@@ -187,7 +193,6 @@ def create_app(data_dir=None, profile=None):
             except Exception:
                 conn.rollback()
                 path.unlink(missing_ok=True)
-                partial.unlink(missing_ok=True)
                 raise
             return job_result(job)
 
@@ -212,7 +217,19 @@ def create_app(data_dir=None, profile=None):
     def pdf(job_id: str, inline: bool = False):
         with db() as conn:
             job_or_404(job_id, conn)
-        return FileResponse(data / "pdfs" / f"{job_id}.pdf", media_type="application/pdf", filename=f"certificados_{profile.id}_{job_id[:8]}.pdf", content_disposition_type="inline" if inline else "attachment")
+            positions = [r[0] for r in conn.execute("SELECT position FROM certificates WHERE job_id=? ORDER BY position", (job_id,))]
+        path = data / "pdfs" / f"{job_id}.pdf"
+        name = f"certificados_{profile.id}_{job_id[:8]}.pdf"
+        disposition = "inline" if inline else "attachment"
+        reader = PdfReader(path)
+        if len(positions) == len(reader.pages):
+            return FileResponse(path, media_type="application/pdf", filename=name, content_disposition_type=disposition)
+        # Deleted certificates stay in the file as blank pages; leave them out.
+        writer, output = PdfWriter(), io.BytesIO()
+        for position in positions:
+            writer.add_page(reader.pages[position])
+        writer.write(output)
+        return Response(output.getvalue(), media_type="application/pdf", headers={"Content-Disposition": f'{disposition}; filename="{name}"'})
 
     @app.get("/api/emissoes/{job_id}/certificados/{position}/pdf")
     def individual_pdf(job_id: str, position: int, inline: bool = False):
@@ -233,9 +250,46 @@ def create_app(data_dir=None, profile=None):
         content = PdfReader(data / "pdfs" / f"{job_id}.pdf")
         output = io.BytesIO()
         with ZipFile(output, "w", ZIP_DEFLATED) as z:
-            for i, row in enumerate(rows):
-                z.writestr(filename(dict(row), i), single_page(content, i))
+            for row in rows:
+                z.writestr(filename(dict(row), row["position"]), single_page(content, row["position"]))
         return Response(output.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="certificados_{profile.id}.zip"'})
+
+    @app.delete("/api/emissoes/{job_id}/certificados/{position}")
+    def delete_certificate(job_id: str, position: int):
+        with lock, db() as conn:
+            remaining = job_or_404(job_id, conn)["count"]
+            key = (job_id, position)
+            if conn.execute("SELECT 1 FROM certificates WHERE job_id=? AND position=?", key).fetchone() is None:
+                raise HTTPException(404, "Certificado não encontrado.")
+            path = data / "pdfs" / f"{job_id}.pdf"
+            # File first: if anything fails the record survives and deleting again works.
+            try:
+                if remaining > 1:
+                    write_pdf(path, without_page(path, position))
+                else:
+                    path.unlink(missing_ok=True)
+            except OSError as exc:
+                raise HTTPException(409, "Não foi possível alterar o PDF. Feche o arquivo se estiver aberto e tente novamente.") from exc
+            conn.execute("DELETE FROM certificates WHERE job_id=? AND position=?", key)
+            if remaining > 1:
+                conn.execute("UPDATE jobs SET count=count-1 WHERE id=?", (job_id,))
+            else:
+                conn.execute("DELETE FROM jobs WHERE id=?", (job_id,))
+        return {"deleted": 1}
+
+    @app.delete("/api/emissoes")
+    def delete_history(confirmacao: str = ""):
+        if confirmacao != "sim":
+            raise HTTPException(422, "Digite sim para confirmar a exclusão de todo o histórico.")
+        with lock, db() as conn:
+            try:
+                for path in (data / "pdfs").iterdir():
+                    path.unlink()
+            except OSError as exc:
+                raise HTTPException(409, "Não foi possível apagar todos os PDFs. Feche os arquivos abertos e repita a exclusão.") from exc
+            deleted = conn.execute("DELETE FROM certificates").rowcount
+            conn.execute("DELETE FROM jobs")
+        return {"deleted": deleted}
 
     @app.get("/api/configuracoes")
     def settings():

@@ -141,6 +141,22 @@ def single_page(content, index):
     return result.getvalue()
 
 
+def without_page(path, index):
+    """Blank one page, so every other certificate keeps its page number."""
+    reader = PdfReader(path)
+    writer = PdfWriter()
+    writer.pdf_header = reader.pdf_header
+    for i, page in enumerate(reader.pages):
+        if i == index:
+            writer.add_blank_page(width=page.mediabox.width, height=page.mediabox.height)
+        else:
+            writer.add_page(page)
+    writer.add_metadata(reader.metadata or {})
+    result = io.BytesIO()
+    writer.write(result)
+    return result.getvalue()
+
+
 def filename(row, index=0):
     name = re.sub(r"[^a-zA-Z0-9_-]+", "_", normalized(row["nome_aluno"])).strip("_")[:80] or "aluno"
     return f'{index+1:03d}_{name}_{row["modelo_id"]}.pdf'
