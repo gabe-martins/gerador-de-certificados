@@ -71,7 +71,10 @@ Para variantes, os modelos podem compartilhar `group`; o seletor oferece as opç
 - `CERTIFICATES_DATA_DIR` substitui o diretório no backend. No Compose, configure **`CERTIFICATES_DATA_PATH`** para o diretório do host; o contêiner grava sempre em `/data`.
 - `instance_profile` registra o identificador do perfil no banco. A abertura com outro identificador é recusada. Não altere o `id` de um perfil já em uso.
 - Ao abrir o banco antigo da Pagels, apenas o vínculo do perfil é adicionado. Os certificados e PDFs anteriores continuam sendo lidos dos mesmos locais.
-- PDFs emitidos são imutáveis. Atualizar a arte não regenera documentos do histórico.
+- Atualizar a arte não regenera documentos do histórico. Um PDF salvo só é modificado pela exclusão de certificados.
+- A exclusão (um certificado ou todo o histórico) não pode ser desfeita. Em um lote, a página excluída fica em branco no arquivo salvo e é omitida nos downloads. Excluir tudo preserva as configurações.
+- A versão web não tem login: quem acessa o endereço também pode excluir.
+- Backups feitos antes da exclusão ainda contêm os certificados; restaurá-los os traz de volta.
 - `server.main.create_app(...)` é uma fábrica sem inicialização global; o processo é iniciado por `server.asgi:app`.
 
 ## Backup e restauração
