@@ -6,7 +6,7 @@ Primeiro perfil do Gerador de Certificados: `pagels-jiu-jitsu`. Inclui as 23 art
 
 - **Emitir:** informe nome completo, cidade, UF, data da graduação e faixa. A data aparece por extenso, com dois dígitos no dia: `01 de dezembro de 2026`. A prévia usa o próprio PDF; emitir salva o documento.
 - **Lote:** configure os dados comuns, importe CSV/XLSX ou cole nomes. Campos vazios herdam os dados comuns. Revise, valide e emita. Baixe o PDF completo ou um ZIP individual. Limites: 500 participantes e arquivo de 5 MB. Nova planilha substitui a lista em edição; colar nomes adiciona registros.
-- **Histórico:** filtre por nome, modelo e período. Baixe o original ou reutilize os dados. O documento emitido permanece preservado mesmo se a arte mudar.
+- **Histórico:** filtre por nome, modelo e período. Baixe o original ou reutilize os dados. O documento emitido permanece preservado mesmo se a arte mudar. A lixeira exclui um certificado após confirmação. **Excluir todo o histórico** apaga todos, inclusive os ocultos pelos filtros, depois de um aviso e de digitar `sim`. Não é possível desfazer; faça backup antes.
 - **Modelos:** consulte os 23 modelos e selecione uma arte para emitir.
 - **Configurações:** cidade/UF padrão e exportação de backup completo.
 
