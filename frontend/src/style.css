@@ -1078,6 +1078,26 @@ td:last-child {
 .history-belt .belt {
   width: 45px;
 }
+.signature-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+.signature-layout label {
+  display: block;
+  margin-bottom: 12px;
+}
+.signature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .signature-layout {
+    grid-template-columns: 1fr;
+  }
+}
 .history-delete-all {
   margin: 0 24px;
 }

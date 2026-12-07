@@ -16,6 +16,7 @@ from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
 from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from . import signature as signatures
 from pypdf import PdfReader, PdfWriter
 from .pdf_engine import CertificateEngine, UFS, single_page, without_page, filename, duplicate_key, clean, normalized
 from .profiles import ROOT, FONT_DIR, DEFAULT_SETTINGS, load_profile, env
@@ -77,6 +78,39 @@ def create_app(data_dir=None, profile=None):
             results.append({"index": index, "row": row, "errors": errors, "warnings": warnings, "font_sizes": sizes})
         return {"items": results, "valid": sum(not i["errors"] for i in results), "total": len(results), "warnings": sum(bool(i["warnings"]) for i in results)}
 
+    def saved_signature(conn):
+        return conn.execute("SELECT * FROM signature WHERE id=1").fetchone()
+
+    def signature_for_pdf(conn):
+        row = saved_signature(conn)
+        return row and (signatures.render(row["image"], row["brightness"], row["contrast"]), row["offset_x"], row["offset_y"])
+
+    def signature_state():
+        with db() as conn:
+            row = saved_signature(conn)
+        keys = ("brightness", "contrast", "offset_x", "offset_y")
+        values = {k: row[k] for k in keys} if row else dict(zip(keys, (100, 100, 0, 0)))
+        return {"enabled": "signature" in profile.meta, "custom": row is not None} | values
+
+    def read_signature(file, brightness, contrast):
+        """Return (original bytes, rendered image), from the upload or else the saved one."""
+        if "signature" not in profile.meta:
+            raise HTTPException(404, "Este perfil não tem área de assinatura.")
+        if file is None:
+            with db() as conn:
+                row = saved_signature(conn)
+            if row is None:
+                return None, None
+            content = row["image"]
+        else:
+            content = file.file.read(signatures.MAX_BYTES + 1)
+            if len(content) > signatures.MAX_BYTES:
+                raise HTTPException(413, "A imagem deve ter até 5 MB.")
+        try:
+            return content, signatures.render(content, brightness, contrast)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     def job_or_404(job_id, conn):
         job = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
         if job is None:
@@ -128,7 +162,9 @@ def create_app(data_dir=None, profile=None):
         if errors:
             raise HTTPException(422, {"errors": errors})
         row["uf"] = checked["uf"] if row["uf"] else ""
-        return Response(generate([row], preview=True), media_type="application/pdf")
+        with db() as conn:
+            signature = signature_for_pdf(conn)
+        return Response(generate([row], preview=True, signature=signature), media_type="application/pdf")
 
     @app.post("/api/lotes/validar")
     def check(body: Rows):
@@ -181,7 +217,7 @@ def create_app(data_dir=None, profile=None):
             job_id = str(uuid4())
             job = {"id": job_id, "request_id": str(body.request_id), "payload_hash": payload_hash,
                 "created_at": datetime.now(ZoneInfo(profile.config["timezone"])).isoformat(), "template_version": VERSION, "count": len(rows)}
-            content = generate(rows)
+            content = generate(rows, signature=signature_for_pdf(conn))
             path = data / "pdfs" / f"{job_id}.pdf"
             try:
                 write_pdf(path, content)
@@ -289,6 +325,32 @@ def create_app(data_dir=None, profile=None):
             deleted = conn.execute("DELETE FROM certificates").rowcount
             conn.execute("DELETE FROM jobs")
         return {"deleted": deleted}
+
+    @app.get("/api/assinatura")
+    def signature():
+        return signature_state()
+
+    @app.post("/api/assinatura/preview")
+    def preview_signature(file: UploadFile | None = File(None), brightness: int = Form(100, ge=50, le=150), contrast: int = Form(100, ge=50, le=200),
+                          offset_x: int = Form(0, ge=-20, le=20), offset_y: int = Form(0, ge=-20, le=20)):
+        _, image = read_signature(file, brightness, contrast)
+        return Response(generate([{}], preview=True, signature=(image, offset_x, offset_y) if image else None), media_type="application/pdf")
+
+    @app.put("/api/assinatura")
+    def save_signature(file: UploadFile | None = File(None), brightness: int = Form(100, ge=50, le=150), contrast: int = Form(100, ge=50, le=200),
+                       offset_x: int = Form(0, ge=-20, le=20), offset_y: int = Form(0, ge=-20, le=20)):
+        content, _ = read_signature(file, brightness, contrast)
+        if content is None:
+            raise HTTPException(422, "Escolha a imagem da assinatura.")
+        with lock, db() as conn:
+            conn.execute("INSERT OR REPLACE INTO signature VALUES(1,?,?,?,?,?)", (content, brightness, contrast, offset_x, offset_y))
+        return signature_state()
+
+    @app.delete("/api/assinatura")
+    def delete_signature():
+        with lock, db() as conn:
+            conn.execute("DELETE FROM signature")
+        return signature_state()
 
     @app.get("/api/configuracoes")
     def settings():
