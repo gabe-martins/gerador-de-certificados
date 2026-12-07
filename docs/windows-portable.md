@@ -107,6 +107,10 @@ remoção de arquivos ainda abertos.
 
 ## Compilar novamente
 
+No Linux, um comando testa e gera o ZIP: `bash gerar_pacote_windows.sh`. Informe um
+número, como `bash gerar_pacote_windows.sh 1.3.0`, para mudar a versão antes. Os
+passos manuais continuam abaixo.
+
 Em um checkout que contenha o perfil Pagels, instale Python 3.11+ e Node 22.12+
 para desenvolvimento. As dependências de execução para o usuário já serão
 incluídas no ZIP. Use o ambiente virtual do projeto:
