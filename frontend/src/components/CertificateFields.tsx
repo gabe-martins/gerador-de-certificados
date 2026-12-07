@@ -1,6 +1,7 @@
 import { Award } from "lucide-react";
 import type { Row, Model } from "../lib/types";
 import { useProfile } from "../lib/profile";
+import { DateInput } from "./DateInput";
 export function ModelFields({
   row,
   change,
@@ -107,11 +108,10 @@ export function EventFields({
       </div>
       <label>
         {profile.labels.date}
-        <input
-          type="date"
+        <DateInput
           value={row.data}
-          onChange={(e) => change({ data: e.target.value })}
-          aria-invalid={!!errors.data}
+          onChange={(data) => change({ data })}
+          invalid={!!errors.data}
         />
         {errors.data && <small className="field-error">{errors.data}</small>}
       </label>

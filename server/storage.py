@@ -31,6 +31,9 @@ class CertificateStore:
                 data TEXT NOT NULL, modelo_id TEXT NOT NULL, duplicate_key TEXT NOT NULL,
                 PRIMARY KEY(job_id, position));
               CREATE INDEX IF NOT EXISTS cert_duplicate ON certificates(duplicate_key);
+              CREATE TABLE IF NOT EXISTS signature (
+                id INTEGER PRIMARY KEY CHECK(id=1), image BLOB NOT NULL, brightness INTEGER NOT NULL,
+                contrast INTEGER NOT NULL, offset_x INTEGER NOT NULL, offset_y INTEGER NOT NULL);
               CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), cidade TEXT NOT NULL, uf TEXT NOT NULL);
               INSERT OR IGNORE INTO settings VALUES(1, '', '');
             """)

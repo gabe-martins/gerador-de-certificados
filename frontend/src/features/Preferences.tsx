@@ -5,6 +5,7 @@ import { useProfile } from "../lib/profile";
 import { api, json } from "../lib/api";
 import { localToday } from "../lib/forms";
 import { ErrorBox } from "../components/ui";
+import { Signature } from "./Signature";
 
 import {
   Settings,
@@ -53,7 +54,8 @@ export function Preferences({
       const url = URL.createObjectURL(await response.blob()),
         a = document.createElement("a");
       a.href = url;
-      a.download = `backup_${profile.id}_${localToday(profile.timezone)}.zip`;
+      const today = localToday(profile.timezone).split("-").reverse().join("-");
+      a.download = `backup_${profile.id}_${today}.zip`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (e: any) {
@@ -131,6 +133,7 @@ export function Preferences({
           O backup inclui os dados e os arquivos do perfil ativo.
         </p>
       </section>
+      <Signature />
       {error && (
         <div className="batch-full">
           <ErrorBox>{error}</ErrorBox>

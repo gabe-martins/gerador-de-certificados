@@ -75,6 +75,8 @@ Para variantes, os modelos podem compartilhar `group`; o seletor oferece as opç
 - A exclusão (um certificado ou todo o histórico) não pode ser desfeita. Em um lote, a página excluída fica em branco no arquivo salvo e é omitida nos downloads. Excluir tudo preserva as configurações.
 - A versão web não tem login: quem acessa o endereço também pode excluir.
 - Backups feitos antes da exclusão ainda contêm os certificados; restaurá-los os traz de volta.
+- Assinatura: o campo opcional `signature` de `modelos.json` define a área fixa (`x_pt`, `y_pt`, `width_pt`, `height_pt`) e, opcionalmente, a imagem padrão (`default`, um PNG transparente em `assets/`). Sem o campo, Configurações não mostra a assinatura. A imagem enviada fica no banco, entra no backup e vale só para novas emissões.
+- A versão web não tem login: quem acessa o endereço também pode trocar a assinatura.
 - `server.main.create_app(...)` é uma fábrica sem inicialização global; o processo é iniciado por `server.asgi:app`.
 
 ## Backup e restauração

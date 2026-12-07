@@ -15,6 +15,7 @@
       "page": 1
     }
   ],
+  "signature": {"x_pt": 296.461, "y_pt": 70, "width_pt": 248.967, "height_pt": 97.597},
   "fields": [
     {
       "name": "nome_aluno",
