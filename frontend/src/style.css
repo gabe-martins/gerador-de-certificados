@@ -1078,6 +1078,9 @@ td:last-child {
 .history-belt .belt {
   width: 45px;
 }
+.history-delete-all {
+  margin: 0 24px;
+}
 .history-actions {
   white-space: nowrap;
 }

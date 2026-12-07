@@ -40,6 +40,7 @@ class CertificateStore:
         conn = sqlite3.connect(self.data / self.database_name, timeout=30)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA secure_delete=ON")
         conn.create_function("normalize_name", 1, normalized, deterministic=True)
         try:
             with conn:
