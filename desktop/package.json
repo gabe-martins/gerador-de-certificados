@@ -1,7 +1,7 @@
 {
   "name": "pagels-certificados-desktop",
   "productName": "Pagels Certificados",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Gerador de certificados Pagels Jiu-Jitsu para uso local e portátil",
   "private": true,
   "main": "main.cjs",

@@ -1,5 +1,12 @@
 # Histórico da edição desktop
 
+## 1.2.0
+
+- Configurações permite trocar a assinatura do certificado (PNG ou JPG), com
+  brilho, contraste, posição e prévia. O tamanho é fixo e o fundo branco fica
+  transparente. A assinatura original pode ser restaurada.
+- A assinatura enviada fica no banco: entra no backup e segue na importação.
+
 ## 1.1.0
 
 - O Histórico permite excluir um certificado, com confirmação, ou todo o

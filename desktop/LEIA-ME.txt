@@ -1,5 +1,5 @@
 PAGELS JIU-JITSU · CERTIFICADOS
-Aplicativo portátil 1.1.0 · Windows 10/11, 64 bits
+Aplicativo portátil 1.2.0 · Windows 10/11, 64 bits
 
 COMO ABRIR
 1. Extraia TODO o ZIP para uma pasta em Documentos ou em outro local gravável.
@@ -20,6 +20,13 @@ RECURSOS
 - PDF completo, PDFs individuais em ZIP e abertura do PDF para impressão.
 - Preferências e backup completo no menu Configurações ou Arquivo.
 - Exclusão de um certificado ou de todo o histórico.
+- Troca da assinatura, com ajuste de brilho, contraste e posição.
+
+ASSINATURA
+Em Configurações, no quadro Assinatura, envie um PNG ou JPG (até 5 MB), ajuste,
+confira a prévia e clique em Salvar assinatura. "Remover" volta à original.
+Vale para os próximos certificados; os já emitidos não mudam. O nome e o título
+impressos abaixo da assinatura continuam os do Mestre Paulo.
 
 EXCLUIR CERTIFICADOS
 No Histórico, use a lixeira para excluir um certificado. "Excluir todo o

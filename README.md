@@ -1,6 +1,6 @@
 # Pagels Certificados para Windows
 
-A edição **portátil 1.1.0** roda no Windows 10/11 de 64 bits, sem instalação
+A edição **portátil 1.2.0** roda no Windows 10/11 de 64 bits, sem instalação
 e sem internet. Para usar o pacote pronto, extraia a pasta inteira e abra
 **Pagels Certificados.exe**. O aplicativo mantém os 23 modelos da academia,
 a emissão individual e em lote, o histórico e o backup.
