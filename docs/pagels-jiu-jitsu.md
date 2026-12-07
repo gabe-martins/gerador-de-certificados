@@ -8,7 +8,8 @@ Primeiro perfil do Gerador de Certificados: `pagels-jiu-jitsu`. Inclui as 23 art
 - **Lote:** configure os dados comuns, importe CSV/XLSX ou cole nomes. Campos vazios herdam os dados comuns. Revise, valide e emita. Baixe o PDF completo ou um ZIP individual. Limites: 500 participantes e arquivo de 5 MB. Nova planilha substitui a lista em edição; colar nomes adiciona registros.
 - **Histórico:** filtre por nome, modelo e período. Baixe o original ou reutilize os dados. O documento emitido permanece preservado mesmo se a arte mudar. A lixeira exclui um certificado após confirmação. **Excluir todo o histórico** apaga todos, inclusive os ocultos pelos filtros, depois de um aviso e de digitar `sim`. Não é possível desfazer; faça backup antes.
 - **Modelos:** consulte os 23 modelos e selecione uma arte para emitir.
-- **Configurações:** cidade/UF padrão e exportação de backup completo.
+- **Configurações:** cidade/UF padrão, assinatura e exportação de backup completo.
+- **Assinatura:** envie um PNG ou JPG, ajuste brilho, contraste e posição, confira a prévia e salve. O tamanho é fixo. O nome e o título impressos abaixo continuam os do Mestre Paulo. **Remover** volta à assinatura original. Certificados já emitidos não mudam.
 
 Para imprimir, abra o PDF no navegador e use A4 paisagem, escala 100%, conferindo as margens da impressora. A validação digital não substitui o teste na impressora da academia.
 
@@ -23,7 +24,7 @@ Modelos: `cinza_e_branca`, `cinza`, `cinza_e_preta`, `amarela_e_branca`, `amarel
 ## Arquivos
 
 - `profiles/pagels-jiu-jitsu/profile.json`: marca, rótulos e importação.
-- `profiles/pagels-jiu-jitsu/assets/`: PDF de 23 páginas, posições/textos e logo.
+- `profiles/pagels-jiu-jitsu/assets/`: PDF de 23 páginas, posições/textos, logo e assinatura padrão.
 - `assets/fonts/`: Liberation Sans Bold e licença.
 - `data/pagels.sqlite3` e `data/pdfs/`: histórico existente, sem mudança de caminho.
 - `profiles/pagels-jiu-jitsu/tools/expand_templates.py`: ferramenta histórica para ampliar artes a partir do conjunto anterior de 17 páginas; não é necessária na execução normal.
