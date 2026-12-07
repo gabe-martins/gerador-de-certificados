@@ -7,6 +7,7 @@ import { emptyRow, localToday, uuid } from "../lib/forms";
 import { ErrorBox, Result, Pagination } from "../components/ui";
 import { ModelFields, EventFields } from "../components/CertificateFields";
 import { Preview } from "../components/PdfPreview";
+import { DateInput } from "../components/DateInput";
 import {
   Layers,
   Upload,
@@ -343,11 +344,10 @@ export function Batch({
                         )}
                       </td>
                       <td data-label="Data">
-                        <input
-                          type="date"
-                          aria-label={`Data do participante ${index + 1}`}
+                        <DateInput
+                          label={`Data do participante ${index + 1}`}
                           value={r.data}
-                          onChange={(e) => patch({ data: e.target.value })}
+                          onChange={(data) => patch({ data })}
                         />
                         {item?.errors.data && (
                           <small className="field-error">
