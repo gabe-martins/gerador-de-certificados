@@ -34,6 +34,7 @@ def create_profile(identifier, name, destination=None):
         "page": {"width_pt": width, "height_pt": height,
                  "width_mm": 297, "height_mm": 210, "orientation": "landscape"},
         "models": [{"id": "participacao", "label": "Participação", "page": 1}],
+        "signature": {"x_pt": 296.461, "y_pt": 70, "width_pt": 248.967, "height_pt": 97.597},
         "fields": [
             {"name": "nome_aluno", "input_keys": ["nome_aluno"], "format": "{nome_aluno}",
              "placeholder": "NOME DO PARTICIPANTE", "box_mm": {"width": 265},

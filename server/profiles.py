@@ -141,6 +141,16 @@ def load_profile(profile=None):
         if not set(field["input_keys"]) <= set(INPUT_KEYS) or not field["placeholder"]:
             raise ValueError("Entradas ou placeholder do campo inválidos.")
     paths = [directory / "profile.json", meta_path, pdf_path, FONT_DIR / config["font_file"]]
+    area = meta.get("signature")
+    if area is not None:
+        numbers = [area.get(key) for key in ("x_pt", "y_pt", "width_pt", "height_pt")]
+        if not all(isinstance(n, (int, float)) and math.isfinite(n) and n >= 0 for n in numbers) or not numbers[2] or not numbers[3]:
+            raise ValueError("Área da assinatura inválida.")
+        default = area.get("default")
+        if default:
+            if Path(default).name != default or not (directory / "assets" / default).is_file():
+                raise ValueError("Assinatura padrão do perfil não encontrada.")
+            paths.append(directory / "assets" / default)
     if config.get("logo"):
         paths.append(directory / "assets" / config["logo"])
     version = hashlib.sha256(b"".join(path.read_bytes() for path in paths)).hexdigest()

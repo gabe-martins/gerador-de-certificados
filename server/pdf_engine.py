@@ -4,7 +4,9 @@ import re
 import unicodedata
 from datetime import date
 
+from PIL import Image
 from pypdf import PdfReader, PdfWriter
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -97,12 +99,31 @@ class CertificateEngine:
                     errors[keys[0]] = str(exc)
         return row, errors, sizes
 
-    def generate(self, rows, preview=False):
+    def signature_layout(self, signature=None):
+        """(image, x, y, width, height) inside the profile's fixed signature area, or None."""
+        area = self.meta.get("signature")
+        if not area:
+            return None
+        image, offset_x, offset_y = signature or (None, 0, 0)
+        if image is None:
+            if not area.get("default"):
+                return None
+            image = Image.open(self.profile.assets / area["default"])
+        scale = min(area["width_pt"] / image.width, area["height_pt"] / image.height)
+        width, height = image.width * scale, image.height * scale
+        x = area["x_pt"] + (area["width_pt"] - width) / 2 + offset_x * 72 / 25.4
+        y = area["y_pt"] + (area["height_pt"] - height) / 2 + offset_y * 72 / 25.4
+        return ImageReader(image), x, y, width, height
+
+    def generate(self, rows, preview=False, signature=None):
         meta = self.meta
+        layout = self.signature_layout(signature)
         base = PdfReader(self.profile.assets / "modelos.pdf")
         overlay = io.BytesIO()
         canvas = Canvas(overlay, pagesize=(meta["page"]["width_pt"], meta["page"]["height_pt"]))
         for row in rows:
+            if layout:
+                canvas.drawImage(*layout, mask="auto")
             for field in meta["fields"]:
                 text = self.field_text(row, field)
                 size = self.fit(text, field)
