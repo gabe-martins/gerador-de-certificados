@@ -1,5 +1,11 @@
 # Histórico da edição desktop
 
+## 1.1.0
+
+- O Histórico permite excluir um certificado, com confirmação, ou todo o
+  histórico, com aviso e confirmação digitando `sim`.
+- A exclusão não pode ser desfeita. As configurações são preservadas.
+
 ## 1.0.1
 
 - Removidos os filetes pretos entre a ponteira vermelha e as bordas brancas nos

@@ -1,5 +1,5 @@
 PAGELS JIU-JITSU · CERTIFICADOS
-Aplicativo portátil 1.0.1 · Windows 10/11, 64 bits
+Aplicativo portátil 1.1.0 · Windows 10/11, 64 bits
 
 COMO ABRIR
 1. Extraia TODO o ZIP para uma pasta em Documentos ou em outro local gravável.
@@ -19,6 +19,13 @@ RECURSOS
 - Prévia PDF, histórico, filtros, reutilização de dados e controle de duplicados.
 - PDF completo, PDFs individuais em ZIP e abertura do PDF para impressão.
 - Preferências e backup completo no menu Configurações ou Arquivo.
+- Exclusão de um certificado ou de todo o histórico.
+
+EXCLUIR CERTIFICADOS
+No Histórico, use a lixeira para excluir um certificado. "Excluir todo o
+histórico" apaga todos, inclusive os ocultos pelos filtros, e pede que você
+digite sim. Não é possível desfazer: faça um backup antes. Backups antigos e
+arquivos já exportados continuam com os certificados excluídos.
 
 SEUS DADOS
 Os certificados e o histórico ficam em data, ao lado do executável.
