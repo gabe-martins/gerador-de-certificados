@@ -64,6 +64,7 @@ class Profile:
                 ("id", "name", "short_name", "tagline", "accent_color", "labels", "default_model", "timezone")} | {
             "logo_url": f"/api/perfil/logo?v={self.version}" if self.config.get("logo") else None,
             "paper": {key: self.meta["page"][key] for key in ("width_mm", "height_mm", "orientation")},
+            "has_gender": "f" in self.meta.get("variants", {}),
         }
 
 
@@ -122,6 +123,17 @@ def load_profile(profile=None):
     if any(abs(float(page.mediabox.width) - meta["page"]["width_pt"]) > 1 or
            abs(float(page.mediabox.height) - meta["page"]["height_pt"]) > 1 for page in pages):
         raise ValueError("As dimensões do PDF não correspondem à configuração do perfil.")
+    # Alternative artwork by gender ("aluna"), page for page like the base PDF.
+    variants = meta.get("variants", {})
+    if set(variants) - {"f"}:
+        raise ValueError("Variante de arte não suportada.")
+    for name in variants.values():
+        if Path(name).name != name or not (directory / "assets" / name).is_file():
+            raise ValueError("Arte da variante não encontrada.")
+        other = PdfReader(directory / "assets" / name).pages
+        if len(other) != len(pages) or any(abs(float(a.mediabox.width) - float(b.mediabox.width)) > 1 or
+                abs(float(a.mediabox.height) - float(b.mediabox.height)) > 1 for a, b in zip(pages, other)):
+            raise ValueError("A arte da variante deve ter as mesmas páginas do PDF base.")
     fields = meta["fields"]
     if not fields or len({f["name"] for f in fields}) != len(fields):
         raise ValueError("Campos variáveis vazios ou repetidos.")
@@ -151,6 +163,7 @@ def load_profile(profile=None):
             if Path(default).name != default or not (directory / "assets" / default).is_file():
                 raise ValueError("Assinatura padrão do perfil não encontrada.")
             paths.append(directory / "assets" / default)
+    paths += [directory / "assets" / name for name in variants.values()]
     if config.get("logo"):
         paths.append(directory / "assets" / config["logo"])
     version = hashlib.sha256(b"".join(path.read_bytes() for path in paths)).hexdigest()

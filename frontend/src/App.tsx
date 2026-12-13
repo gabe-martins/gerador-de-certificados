@@ -30,6 +30,7 @@ import { ErrorBox, Modal, Result } from "./components/ui";
 import {
   ModelFields,
   EventFields,
+  GenderField,
   ModelBadge,
 } from "./components/CertificateFields";
 import { Preview } from "./components/PdfPreview";
@@ -316,6 +317,7 @@ export function App() {
                       <small className="field-error">{errors.nome_aluno}</small>
                     )}
                   </label>
+                  <GenderField row={row} change={change} />
                   <EventFields
                     row={row}
                     change={change}
@@ -409,6 +411,7 @@ export function App() {
                     uf: r.uf,
                     data: r.data,
                     modelo_id: r.modelo_id,
+                    genero: r.genero,
                   });
                   setErrors({});
                   setResult(undefined);
