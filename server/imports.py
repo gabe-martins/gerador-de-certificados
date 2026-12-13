@@ -10,7 +10,8 @@ from openpyxl.utils.exceptions import InvalidFileException
 from .pdf_engine import normalized, clean
 
 MAX_ROWS = 500
-HEADERS = ["nome_aluno", "cidade", "uf", "data", "modelo_id"]
+HEADERS = ["nome_aluno", "cidade", "uf", "data", "modelo_id", "genero"]
+GENDERS = {"aluno": "m", "masculino": "m", "m": "m", "aluna": "f", "feminino": "f", "f": "f"}
 ALIASES = {"nome": "nome_aluno", "participante": "nome_aluno", "nome do participante": "nome_aluno", "modelo": "modelo_id", "estado": "uf"}
 
 
@@ -107,6 +108,9 @@ def parse_import(content, name, defaults, profile):
         row.update(imported)
         row["data"] = import_date(row.get("data"))
         row["modelo_id"] = model_id(row.get("modelo_id", ""), profile, row.pop("degree", None))
+        gender = clean(row.get("genero"))
+        # Unknown words are kept so that validation points at the line.
+        row["genero"] = GENDERS.get(normalized(gender), gender)
         rows.append({k: clean(row.get(k)) for k in HEADERS})
     return rows
 
@@ -116,11 +120,11 @@ def template_xlsx(profile):
     ws = wb.active
     ws.title = "Participantes"
     ws.append(HEADERS)
-    for col in "ABCDE":
+    for col in "ABCDEF":
         ws.column_dimensions[col].width = 28 if col in "AB" else 20
     ws.freeze_panes = "A2"
     guide = wb.create_sheet("Instruções")
-    for text in ["Preencha a aba Participantes; uma linha por participante.", "Campos vazios herdam os dados do evento na aplicação.", "Data: DD/MM/AAAA ou AAAA-MM-DD. Sem fórmulas.", "Na coluna modelo_id, use um dos identificadores abaixo:"]:
+    for text in ["Preencha a aba Participantes; uma linha por participante.", "Campos vazios herdam os dados do evento na aplicação.", "Data: DD/MM/AAAA ou AAAA-MM-DD. Sem fórmulas.", "Na coluna genero, use aluno ou aluna (vazio: o padrão do evento).", "Na coluna modelo_id, use um dos identificadores abaixo:"]:
         guide.append([text])
     for model in profile.models.values():
         guide.append([model["id"], model["label"]])

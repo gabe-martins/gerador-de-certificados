@@ -92,3 +92,19 @@ O backup novo (manifesto versão 2) inclui `data/`, `profiles/<id>/`, `assets/fo
 Backups antigos da Pagels (manifesto versão 1) continuam recuperáveis: restaure `data/` no local original; coloque `modelos.pdf` e `modelos.json` em `profiles/pagels-jiu-jitsu/assets/`, e a fonte/licença em `assets/fonts/`. Preserve o novo `profile.json`, altere `schema` para `certificates.shared-pdf-templates/1.0` e acrescente `"format": "{nome_aluno}"` ao campo `nome_aluno` do JSON antigo. Os metadados `visual` e `group` podem ser recuperados do JSON atual por `id` para manter o seletor de graus e os ícones. Essa restauração exige a mesma versão de arte compatível com o histórico; o código não modifica backups antigos automaticamente.
 
 Uma restauração substitui o estado; não mescla históricos. No Docker, arquivos do perfil fazem parte da imagem: depois de restaurá-los no projeto, reconstrua a imagem antes de iniciar.
+
+## Aluno e aluna
+
+Toda emissão registra o gênero: a caixa **Aluna** (emissão e lote), o filtro no
+Histórico e a coluna `genero` nas planilhas (aluno/aluna, masculino/feminino ou
+M/F). Certificados emitidos antes ficam como gênero não informado.
+
+O texto do certificado só muda se o perfil declarar, em `assets/modelos.json`, um
+segundo PDF com as mesmas páginas e medidas do `modelos.pdf`:
+
+```json
+"variants": {"f": "modelos_aluna.pdf"}
+```
+
+Depois que o banco recebe a coluna `genero`, uma versão anterior da aplicação não
+consegue mais emitir sobre ele. Faça backup antes de atualizar.

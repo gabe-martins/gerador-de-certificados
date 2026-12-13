@@ -13,7 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
 MONTHS = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
-KEYS = ("nome_aluno", "cidade", "uf", "data", "modelo_id")
+KEYS = ("nome_aluno", "cidade", "uf", "data", "modelo_id", "genero")
 
 
 def normalized(value):
@@ -71,6 +71,9 @@ class CertificateEngine:
         row = {key: clean(row.get(key)) for key in KEYS}
         row["uf"] = row["uf"].upper()
         errors = {}
+        row["genero"] = row["genero"].lower() or "m"
+        if row["genero"] not in ("m", "f"):
+            errors["genero"] = "Informe aluno ou aluna."
         labels = self.profile.config["labels"]
         for key, label in (("nome_aluno", labels["recipient"]), ("cidade", "Cidade"), ("uf", "UF"), ("data", labels["date"]), ("modelo_id", labels["template"])):
             if not row[key]:
@@ -119,6 +122,7 @@ class CertificateEngine:
         meta = self.meta
         layout = self.signature_layout(signature)
         base = PdfReader(self.profile.assets / "modelos.pdf")
+        variants = {key: PdfReader(self.profile.assets / name) for key, name in meta.get("variants", {}).items()}
         overlay = io.BytesIO()
         canvas = Canvas(overlay, pagesize=(meta["page"]["width_pt"], meta["page"]["height_pt"]))
         for row in rows:
@@ -140,7 +144,7 @@ class CertificateEngine:
             # Keep mutable page contents independent when a model repeats.
             page = writer.add_blank_page(width=meta["page"]["width_pt"], height=meta["page"]["height_pt"])
             model_id = row.get("modelo_id") or self.profile.config["default_model"]
-            page.merge_page(base.pages[self.models[model_id]["page"] - 1])
+            page.merge_page(variants.get(row.get("genero"), base).pages[self.models[model_id]["page"] - 1])
             page.merge_page(layers.pages[i])
         name = self.profile.config["name"]
         writer.add_metadata({"/Title": f"Prévia {name}" if preview else f"Certificados {name}", "/Producer": "Gerador de Certificados"})

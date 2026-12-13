@@ -118,6 +118,27 @@ export function EventFields({
     </>
   );
 }
+export function GenderField({
+  row,
+  change,
+  label = "Aluna",
+}: {
+  row: Row;
+  change: (patch: Partial<Row>) => void;
+  label?: string;
+}) {
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={row.genero === "f"}
+        onChange={(e) => change({ genero: e.target.checked ? "f" : "m" })}
+      />
+      Aluna
+    </label>
+  );
+}
 export function ModelBadge({ model }: { model?: Model }) {
   const visual = model?.visual;
   if (!visual || visual.kind !== "belt")
