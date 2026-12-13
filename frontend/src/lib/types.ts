@@ -29,6 +29,7 @@ export type Row = {
   uf: string;
   data: string;
   modelo_id: string;
+  genero: string;
 };
 export type Review = {
   index: number;

@@ -27,6 +27,7 @@ export function HistoryView({
   reuse: (r: Row) => void;
 }) {
   const [q, setQ] = useState(""),
+    [gender, setGender] = useState(""),
     [model, setModel] = useState(""),
     [from, setFrom] = useState(""),
     [to, setTo] = useState(""),
@@ -64,7 +65,7 @@ export function HistoryView({
     setLoading(true);
     const timer = setTimeout(() => {
       void api<{ items: Past[]; total: number }>(
-        `/api/emissoes?${new URLSearchParams({ q, modelo_id: model, data_inicio: from, data_fim: to, page: String(page) })}`,
+        `/api/emissoes?${new URLSearchParams({ q, modelo_id: model, data_inicio: from, data_fim: to, genero: gender, page: String(page) })}`,
         { signal: abort.signal },
       )
         .then((d) => {
@@ -84,7 +85,7 @@ export function HistoryView({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [q, model, from, to, page, revision, reload]);
+  }, [q, model, from, to, gender, page, revision, reload]);
   return (
     <section className="card history-card">
       <div className="filters">
@@ -120,6 +121,20 @@ export function HistoryView({
           </select>
         </label>
         <label>
+          Gênero
+          <select
+            value={gender}
+            onChange={(e) => {
+              setGender(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Todos</option>
+            <option value="m">Aluno</option>
+            <option value="f">Aluna</option>
+          </select>
+        </label>
+        <label>
           Data de
           <DateInput
             value={from}
@@ -142,7 +157,7 @@ export function HistoryView({
       </div>
       {error && <ErrorBox>{error}</ErrorBox>}
       {deleteError && !removing && <ErrorBox>{deleteError}</ErrorBox>}
-      {!!(data?.total || q || model || from || to) && (
+      {!!(data?.total || q || model || from || to || gender) && (
         <button
           className="text-button history-delete-all"
           onClick={() => ask(1)}
@@ -254,12 +269,12 @@ export function HistoryView({
           <div className="empty-state">
             <History size={34} />
             <h2>
-              {q || model || from || to
+              {q || model || from || to || gender
                 ? "Nenhum certificado encontrado"
                 : "O histórico começa na primeira conquista"}
             </h2>
             <p>
-              {q || model || from || to
+              {q || model || from || to || gender
                 ? "Ajuste a busca ou os filtros para consultar outros registros."
                 : "Os certificados emitidos individualmente e em lote aparecerão aqui."}
             </p>

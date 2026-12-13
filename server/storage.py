@@ -37,6 +37,9 @@ class CertificateStore:
               CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), cidade TEXT NOT NULL, uf TEXT NOT NULL);
               INSERT OR IGNORE INTO settings VALUES(1, '', '');
             """)
+            # Added after the first release; earlier issuances stay "not informed".
+            if "genero" not in [column[1] for column in conn.execute("PRAGMA table_info(certificates)")]:
+                conn.execute("ALTER TABLE certificates ADD COLUMN genero TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def connect(self):

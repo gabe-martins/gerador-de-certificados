@@ -32,4 +32,5 @@ export const emptyRow = (
   ...defaults,
   data: today,
   modelo_id: model,
+  genero: "",
 });
