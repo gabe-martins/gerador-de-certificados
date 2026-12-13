@@ -26,6 +26,9 @@ if [ "$versao" != "$atual" ]; then
   sed -i "s/Certificados-$antiga-windows/Certificados-$versao-windows/; s/^versão $antiga\./versão $versao./" docs/windows-portable.md
 fi
 
+# Usado pelo publicar_versao.sh, que faz o commit antes de gerar o pacote.
+[ -z "${SO_VERSAO:-}" ] || exit 0
+
 passo "Dependências"
 [ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/python -m pip install -q -r requirements-dev.txt

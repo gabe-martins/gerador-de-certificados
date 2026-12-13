@@ -91,14 +91,16 @@ baixa, confere o SHA-256, fecha, troca os arquivos e reabre. `data/` e `exports/
 nunca são copiados nem apagados. Se a cópia falhar, a versão anterior é restaurada.
 Erros ficam em `data/logs/update.log`.
 
-Para publicar, gere o pacote e crie a release:
+Para publicar, na branch `pagels-windows-portable` atualizada:
 
 ```bash
-bash gerar_pacote_windows.sh 1.3.0
-zip=outputs/windows/Pagels-Certificados-1.3.0-windows-x64-portable.zip
-gh release create v1.3.0 "$zip" "$zip.sha256" --target pagels-windows-portable \
-  --title "Pagels Certificados 1.3.0" --notes "O que mudou"
+bash publicar_versao.sh 1.3.0
 ```
+
+O script mostra o changelog (a entrada da versão em `desktop/CHANGELOG.md` ou, se
+não houver, os commits desde a anterior) e espera você aprovar ou editar. Depois
+testa, gera o ZIP, faz o commit da versão e pede `sim` antes do push e da release.
+Cancelando ou falhando antes disso, a branch volta ao estado anterior.
 
 - Publique aqui somente releases do desktop. Uma release da versão web marcada
   como a mais recente esconderia a atualização; se precisar criar uma, use
