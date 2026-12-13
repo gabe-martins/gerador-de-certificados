@@ -1,6 +1,6 @@
 {
   "schema": "certificates.shared-pdf-templates/1.0",
-  "base_pdf": "modelos.pdf",
+  "base_pdf": "modelos.pdf", "variants": {"f": "modelos_aluna.pdf"},
   "page_numbering": "1-based",
   "page": {
     "width_mm": 297.0399999999999,
