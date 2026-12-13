@@ -18,7 +18,7 @@ Lotes não emitidos são temporários e se perdem ao recarregar a página. Emiss
 ## Aluno e aluna
 
 Marque **Aluna** na emissão (ou em cada linha do lote) para o certificado dizer
-"Confere ao aluna,". O Histórico filtra por Aluno ou Aluna; certificados emitidos
+"Confere à aluna,". O Histórico filtra por Aluno ou Aluna; certificados emitidos
 antes aparecem só em "Todos". Faça backup antes de atualizar: depois disso, uma
 versão anterior não consegue mais emitir sobre o mesmo banco.
 
