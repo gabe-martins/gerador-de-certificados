@@ -40,7 +40,6 @@ def texts(content):
 
 def test_gender_picks_the_artwork_and_filters_history(tmp_path, profile):
     with TestClient(create_app(tmp_path / "data", profile=profile)) as client:
-        assert client.get("/api/perfil").json()["has_gender"]
         assert "ARTE ALUNA" in texts(client.post("/api/preview", json=row(genero="f")).content)[0]
         assert "ARTE ALUNA" not in texts(client.post("/api/preview", json=row()).content)[0]
         job = emit(client, row(genero="f"), row(nome_aluno="Bruno Lima")).json()
@@ -56,13 +55,13 @@ def test_gender_picks_the_artwork_and_filters_history(tmp_path, profile):
         assert client.get("/api/lotes/modelo.csv").text.strip().endswith(";genero")
 
 
-def test_profile_without_variant_ignores_gender(tmp_path):
+def test_profile_without_variant_records_gender_and_keeps_the_artwork(tmp_path):
     directory = create_profile("neutro", "Neutro", tmp_path / "profile")
     with TestClient(create_app(tmp_path / "data", profile=directory)) as client:
-        assert not client.get("/api/perfil").json()["has_gender"]
-        assert emit(client, row(genero="f")).status_code == 200
-        assert client.get("/api/emissoes").json()["items"][0]["genero"] == ""
-        assert "genero" not in client.get("/api/lotes/modelo.csv").text
+        job = emit(client, row(genero="f"), row(nome_aluno="Bruno Lima")).json()
+        assert all("Certificamos a participação de" in t for t in texts(client.get(job["pdf_url"]).content))
+        assert [i["genero"] for i in client.get("/api/emissoes").json()["items"]] == ["f", "m"]
+        assert client.get("/api/lotes/modelo.csv").text.strip().endswith(";genero")
 
 
 def test_old_database_keeps_history_as_not_informed(tmp_path, profile):

@@ -95,16 +95,16 @@ Uma restauração substitui o estado; não mescla históricos. No Docker, arquiv
 
 ## Aluno e aluna
 
-Quando a arte muda conforme o gênero, declare em `assets/modelos.json` um segundo
-PDF, com as mesmas páginas e medidas do `modelos.pdf`:
+Toda emissão registra o gênero: a caixa **Aluna** (emissão e lote), o filtro no
+Histórico e a coluna `genero` nas planilhas (aluno/aluna, masculino/feminino ou
+M/F). Certificados emitidos antes ficam como gênero não informado.
+
+O texto do certificado só muda se o perfil declarar, em `assets/modelos.json`, um
+segundo PDF com as mesmas páginas e medidas do `modelos.pdf`:
 
 ```json
 "variants": {"f": "modelos_aluna.pdf"}
 ```
-
-Com isso aparecem a caixa **Aluna** (emissão e lote), o filtro no Histórico e a
-coluna `genero` nas planilhas (aluno/aluna, masculino/feminino ou M/F). Sem a
-chave, nada muda. Certificados emitidos antes ficam como gênero não informado.
 
 Depois que o banco recebe a coluna `genero`, uma versão anterior da aplicação não
 consegue mais emitir sobre ele. Faça backup antes de atualizar.

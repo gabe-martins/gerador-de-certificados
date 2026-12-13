@@ -20,7 +20,7 @@ from . import signature as signatures
 from pypdf import PdfReader, PdfWriter
 from .pdf_engine import CertificateEngine, UFS, single_page, without_page, filename, duplicate_key, clean, normalized
 from .profiles import ROOT, FONT_DIR, DEFAULT_SETTINGS, load_profile, env
-from .imports import parse_import, template_xlsx, template_headers, MAX_ROWS
+from .imports import parse_import, template_xlsx, HEADERS, MAX_ROWS
 from .storage import CertificateStore
 
 APP_VERSION = "1.2.0"
@@ -196,7 +196,7 @@ def create_app(data_dir=None, profile=None):
 
     @app.get("/api/lotes/modelo.csv")
     def csv():
-        return Response(("\ufeff" + ";".join(template_headers(profile)) + "\r\n").encode(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="modelo_{profile.id}.csv"'})
+        return Response(("\ufeff" + ";".join(HEADERS) + "\r\n").encode(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="modelo_{profile.id}.csv"'})
 
     @app.post("/api/emissoes")
     def issue(body: Issue):

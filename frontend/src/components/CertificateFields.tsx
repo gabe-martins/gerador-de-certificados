@@ -127,7 +127,6 @@ export function GenderField({
   change: (patch: Partial<Row>) => void;
   label?: string;
 }) {
-  if (!useProfile().has_gender) return null;
   return (
     <label className="check">
       <input

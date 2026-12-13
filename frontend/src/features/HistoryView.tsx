@@ -4,7 +4,6 @@ import type { Row, Model, Past } from "../lib/types";
 
 import { api } from "../lib/api";
 import { shortDate } from "../lib/forms";
-import { useProfile } from "../lib/profile";
 import { DateInput } from "../components/DateInput";
 import { ErrorBox, Modal, Pagination } from "../components/ui";
 import { ModelBadge } from "../components/CertificateFields";
@@ -27,7 +26,6 @@ export function HistoryView({
   revision: number;
   reuse: (r: Row) => void;
 }) {
-  const { has_gender } = useProfile();
   const [q, setQ] = useState(""),
     [gender, setGender] = useState(""),
     [model, setModel] = useState(""),
@@ -122,22 +120,20 @@ export function HistoryView({
             ))}
           </select>
         </label>
-        {has_gender && (
-          <label>
-            Gênero
-            <select
-              value={gender}
-              onChange={(e) => {
-                setGender(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Todos</option>
-              <option value="m">Aluno</option>
-              <option value="f">Aluna</option>
-            </select>
-          </label>
-        )}
+        <label>
+          Gênero
+          <select
+            value={gender}
+            onChange={(e) => {
+              setGender(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Todos</option>
+            <option value="m">Aluno</option>
+            <option value="f">Aluna</option>
+          </select>
+        </label>
         <label>
           Data de
           <DateInput
