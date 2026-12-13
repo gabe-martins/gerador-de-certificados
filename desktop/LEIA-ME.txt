@@ -1,5 +1,5 @@
 PAGELS JIU-JITSU · CERTIFICADOS
-Aplicativo portátil 1.3.0 · Windows 10/11, 64 bits
+Aplicativo portátil 1.4.0 · Windows 10/11, 64 bits
 
 COMO ABRIR
 1. Extraia TODO o ZIP para uma pasta em Documentos ou em outro local gravável.

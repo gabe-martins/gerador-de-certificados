@@ -7,7 +7,7 @@ fontes e os 23 modelos originais. A base desta implementação é o commit
 
 ## Entrega portátil
 
-O build gera `outputs/windows/Pagels-Certificados-1.3.0-windows-x64-portable.zip`.
+O build gera `outputs/windows/Pagels-Certificados-1.4.0-windows-x64-portable.zip`.
 A branch guarda o código e a documentação. O ZIP é um arquivo gerado localmente
 e fica fora do Git. Para as telas e os passos de emissão, consulte o
 [manual de uso ilustrado](Manual-de-Uso-Pagels-Certificados.pdf), que se aplica à
