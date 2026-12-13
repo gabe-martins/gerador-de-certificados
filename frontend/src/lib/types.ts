@@ -22,7 +22,6 @@ export type Profile = {
     selection: string;
   };
   paper: { width_mm: number; height_mm: number; orientation: string };
-  has_gender: boolean;
 };
 export type Row = {
   nome_aluno: string;

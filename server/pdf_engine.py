@@ -71,12 +71,9 @@ class CertificateEngine:
         row = {key: clean(row.get(key)) for key in KEYS}
         row["uf"] = row["uf"].upper()
         errors = {}
-        if "f" in self.meta.get("variants", {}):
-            row["genero"] = row["genero"].lower() or "m"
-            if row["genero"] not in ("m", "f"):
-                errors["genero"] = "Informe aluno ou aluna."
-        else:
-            row["genero"] = ""
+        row["genero"] = row["genero"].lower() or "m"
+        if row["genero"] not in ("m", "f"):
+            errors["genero"] = "Informe aluno ou aluna."
         labels = self.profile.config["labels"]
         for key, label in (("nome_aluno", labels["recipient"]), ("cidade", "Cidade"), ("uf", "UF"), ("data", labels["date"]), ("modelo_id", labels["template"])):
             if not row[key]:
