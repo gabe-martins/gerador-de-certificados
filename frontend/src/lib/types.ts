@@ -22,6 +22,7 @@ export type Profile = {
     selection: string;
   };
   paper: { width_mm: number; height_mm: number; orientation: string };
+  has_gender: boolean;
 };
 export type Row = {
   nome_aluno: string;
@@ -29,6 +30,7 @@ export type Row = {
   uf: string;
   data: string;
   modelo_id: string;
+  genero: string;
 };
 export type Review = {
   index: number;

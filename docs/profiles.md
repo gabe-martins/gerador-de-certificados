@@ -92,3 +92,19 @@ O backup novo (manifesto versão 2) inclui `data/`, `profiles/<id>/`, `assets/fo
 Backups de aplicações especializadas devem ser restaurados com o código e o perfil correspondentes. Para a instalação da Pagels, use as instruções da branch `pagels-jiu-jitsu`. Não restaure o banco de outra aplicação sobre os dados do perfil neutro.
 
 Uma restauração substitui o estado; não mescla históricos. No Docker, arquivos do perfil fazem parte da imagem: depois de restaurá-los no projeto, reconstrua a imagem antes de iniciar.
+
+## Aluno e aluna
+
+Quando a arte muda conforme o gênero, declare em `assets/modelos.json` um segundo
+PDF, com as mesmas páginas e medidas do `modelos.pdf`:
+
+```json
+"variants": {"f": "modelos_aluna.pdf"}
+```
+
+Com isso aparecem a caixa **Aluna** (emissão e lote), o filtro no Histórico e a
+coluna `genero` nas planilhas (aluno/aluna, masculino/feminino ou M/F). Sem a
+chave, nada muda. Certificados emitidos antes ficam como gênero não informado.
+
+Depois que o banco recebe a coluna `genero`, uma versão anterior da aplicação não
+consegue mais emitir sobre ele. Faça backup antes de atualizar.
