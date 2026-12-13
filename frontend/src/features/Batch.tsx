@@ -309,18 +309,20 @@ export function Batch({
                       }
                     >
                       <td data-label="Participante">
-                        <input
-                          aria-label={`Nome do participante ${index + 1}`}
-                          value={r.nome_aluno}
-                          onChange={(e) =>
-                            patch({ nome_aluno: e.target.value })
-                          }
-                        />
-                        <GenderField
-                          row={r}
-                          change={patch}
-                          label={`Aluna: participante ${index + 1}`}
-                        />
+                        <div className="row-name">
+                          <input
+                            aria-label={`Nome do participante ${index + 1}`}
+                            value={r.nome_aluno}
+                            onChange={(e) =>
+                              patch({ nome_aluno: e.target.value })
+                            }
+                          />
+                          <GenderField
+                            row={r}
+                            change={patch}
+                            label={`Aluna: participante ${index + 1}`}
+                          />
+                        </div>
                         {item?.errors.genero && (
                           <small className="field-error">
                             {item.errors.genero}
