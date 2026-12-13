@@ -7,11 +7,11 @@ fontes e os 23 modelos originais. A base desta implementação é o commit
 
 ## Entrega portátil
 
-O build gera `outputs/windows/Pagels-Certificados-1.2.0-windows-x64-portable.zip`.
+O build gera `outputs/windows/Pagels-Certificados-1.3.0-windows-x64-portable.zip`.
 A branch guarda o código e a documentação. O ZIP é um arquivo gerado localmente
 e fica fora do Git. Para as telas e os passos de emissão, consulte o
 [manual de uso ilustrado](Manual-de-Uso-Pagels-Certificados.pdf), que se aplica à
-versão 1.2.0.
+versão 1.3.0.
 
 Extraia a pasta inteira e abra **Pagels Certificados.exe** no Windows 10/11 x64.
 Não há instalador, pedido de administrador ou download de dependências na
