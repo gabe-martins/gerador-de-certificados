@@ -20,7 +20,7 @@ from . import signature as signatures
 from pypdf import PdfReader, PdfWriter
 from .pdf_engine import CertificateEngine, UFS, single_page, without_page, filename, duplicate_key, clean, normalized
 from .profiles import ROOT, FONT_DIR, DEFAULT_SETTINGS, load_profile, env
-from .imports import parse_import, template_xlsx, MAX_ROWS
+from .imports import parse_import, template_xlsx, template_headers, MAX_ROWS
 from .storage import CertificateStore
 
 APP_VERSION = "1.2.0"
@@ -156,12 +156,13 @@ def create_app(data_dir=None, profile=None):
     @app.post("/api/preview")
     def preview(raw: dict):
         # Blank fields are placeholders; supplied fields still receive final validation.
-        row = {k: clean(raw.get(k)) for k in ("nome_aluno", "cidade", "uf", "data", "modelo_id")}
+        row = {k: clean(raw.get(k)) for k in ("nome_aluno", "cidade", "uf", "data", "modelo_id", "genero")}
         filled = row | {"nome_aluno": row["nome_aluno"] or next(f["placeholder"] for f in profile.meta["fields"] if "nome_aluno" in f["input_keys"]), "cidade": row["cidade"] or "CIDADE", "uf": row["uf"] or "SP", "data": row["data"] or "2026-01-01", "modelo_id": row["modelo_id"] or profile.config["default_model"]}
         checked, errors, _ = validate(filled)
         if errors:
             raise HTTPException(422, {"errors": errors})
         row["uf"] = checked["uf"] if row["uf"] else ""
+        row["genero"] = checked["genero"]
         with db() as conn:
             signature = signature_for_pdf(conn)
         return Response(generate([row], preview=True, signature=signature), media_type="application/pdf")
@@ -195,7 +196,7 @@ def create_app(data_dir=None, profile=None):
 
     @app.get("/api/lotes/modelo.csv")
     def csv():
-        return Response("\ufeffnome_aluno;cidade;uf;data;modelo_id\r\n".encode(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="modelo_{profile.id}.csv"'})
+        return Response(("\ufeff" + ";".join(template_headers(profile)) + "\r\n").encode(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="modelo_{profile.id}.csv"'})
 
     @app.post("/api/emissoes")
     def issue(body: Issue):
@@ -223,7 +224,7 @@ def create_app(data_dir=None, profile=None):
                 write_pdf(path, content)
                 conn.execute("INSERT INTO jobs VALUES(:id,:request_id,:payload_hash,:created_at,:template_version,:count)", job)
                 for i, row in enumerate(rows):
-                    conn.execute("INSERT INTO certificates VALUES(?,?,?,?,?,?,?,?)", (job_id, i, row["nome_aluno"], row["cidade"], row["uf"], row["data"], row["modelo_id"], duplicate_key(row)))
+                    conn.execute("INSERT INTO certificates VALUES(?,?,?,?,?,?,?,?,?)", (job_id, i, row["nome_aluno"], row["cidade"], row["uf"], row["data"], row["modelo_id"], duplicate_key(row), row["genero"]))
                 conn.commit()
             except Exception:
                 conn.rollback()
@@ -232,13 +233,13 @@ def create_app(data_dir=None, profile=None):
             return job_result(job)
 
     @app.get("/api/emissoes")
-    def history(q: str = "", modelo_id: str = "", data_inicio: str = "", data_fim: str = "", page: int = 1):
+    def history(q: str = "", modelo_id: str = "", data_inicio: str = "", data_fim: str = "", genero: str = "", page: int = 1):
         page = max(1, page)
         conditions, params = [], []
         if q:
             conditions.append("normalize_name(c.nome_aluno) LIKE ?")
             params.append(f"%{normalized(q[:200])}%")
-        for column, op, value in (("modelo_id", "=", modelo_id), ("data", ">=", data_inicio), ("data", "<=", data_fim)):
+        for column, op, value in (("modelo_id", "=", modelo_id), ("data", ">=", data_inicio), ("data", "<=", data_fim), ("genero", "=", genero)):
             if value:
                 conditions.append(f"c.{column} {op} ?")
                 params.append(value)

@@ -5,7 +5,11 @@ import { useProfile } from "../lib/profile";
 import { api, json } from "../lib/api";
 import { emptyRow, localToday, uuid } from "../lib/forms";
 import { ErrorBox, Result, Pagination } from "../components/ui";
-import { ModelFields, EventFields } from "../components/CertificateFields";
+import {
+  ModelFields,
+  EventFields,
+  GenderField,
+} from "../components/CertificateFields";
 import { Preview } from "../components/PdfPreview";
 import { DateInput } from "../components/DateInput";
 import {
@@ -131,6 +135,10 @@ export function Batch({
           row={event}
           change={(p) => setEvent((r) => ({ ...r, ...p }))}
           models={models}
+        />
+        <GenderField
+          row={event}
+          change={(p) => setEvent((r) => ({ ...r, ...p }))}
         />
         <div className="tip">
           <AlertCircle size={17} />
@@ -308,6 +316,16 @@ export function Batch({
                             patch({ nome_aluno: e.target.value })
                           }
                         />
+                        <GenderField
+                          row={r}
+                          change={patch}
+                          label={`Aluna: participante ${index + 1}`}
+                        />
+                        {item?.errors.genero && (
+                          <small className="field-error">
+                            {item.errors.genero}
+                          </small>
+                        )}
                         {item?.errors.nome_aluno && (
                           <small className="field-error">
                             {item.errors.nome_aluno}

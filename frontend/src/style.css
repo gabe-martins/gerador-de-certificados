@@ -1975,3 +1975,11 @@ td:last-child {
     animation-duration: 2.5s;
   }
 }
+label.check {
+  flex-direction: row;
+  align-items: center;
+}
+label.check input {
+  width: 20px;
+  min-height: 20px;
+}
