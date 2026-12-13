@@ -15,6 +15,16 @@ Para imprimir, abra o PDF no navegador e use A4 paisagem, escala 100%, conferind
 
 Lotes não emitidos são temporários e se perdem ao recarregar a página. Emissões concluídas permanecem no servidor. Nome, faixa e data repetidos geram confirmação; reemissões e homônimos são permitidos. Reenviar a mesma requisição após falha de conexão retorna a emissão existente.
 
+## Aluno e aluna
+
+Marque **Aluna** na emissão (ou em cada linha do lote) para o certificado dizer
+"Confere à aluna,". O Histórico filtra por Aluno ou Aluna; certificados emitidos
+antes aparecem só em "Todos". Faça backup antes de atualizar: depois disso, uma
+versão anterior não consegue mais emitir sobre o mesmo banco.
+
+A arte feminina é gerada a partir da original. Se `modelos.pdf` mudar, rode
+`python profiles/pagels-jiu-jitsu/tools/make_female_variant.py`.
+
 ## Planilhas
 
 Colunas: `nome_aluno`, `cidade`, `uf`, `data`, `modelo_id`. São aceitos aliases como `nome`, `aluno`, `faixa`, `estado` e `grau`. Datas: `DD/MM/AAAA`, `AAAA-MM-DD` ou células de data do Excel. Não use fórmulas; cole os valores. CSV aceita UTF-8, UTF-8 com BOM e Windows-1252, com vírgula, ponto e vírgula ou tabulação.

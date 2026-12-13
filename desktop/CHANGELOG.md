@@ -1,5 +1,14 @@
 # Histórico da edição desktop
 
+## 1.4.0
+
+- Novo: marque **Aluna** e o certificado sai com "Confere à aluna,". Vale na
+  emissão individual, em cada linha do lote e na coluna `genero` da planilha.
+- O Histórico filtra por Aluno ou Aluna. Certificados emitidos antes aparecem
+  só em "Todos".
+- Faça backup antes: depois desta atualização, uma versão anterior não consegue
+  mais emitir sobre o mesmo histórico.
+
 ## 1.3.0
 
 - Ao abrir, o aplicativo avisa quando há versão nova e, com a sua aprovação,

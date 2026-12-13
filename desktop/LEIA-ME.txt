@@ -23,6 +23,11 @@ RECURSOS
 - Exclusão de um certificado ou de todo o histórico.
 - Troca da assinatura, com ajuste de brilho, contraste e posição.
 
+ALUNO E ALUNA
+Marque "Aluna" na emissão, ou em cada linha do lote, para o certificado dizer
+"Confere à aluna,". Nas planilhas, use a coluna genero (aluno ou aluna).
+No Histórico, filtre por Aluno ou Aluna.
+
 ASSINATURA
 Em Configurações, no quadro Assinatura, envie um PNG ou JPG (até 5 MB), ajuste,
 confira a prévia e clique em Salvar assinatura. "Remover" volta à original.
