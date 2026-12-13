@@ -108,7 +108,7 @@ def main():
         shutil.copy2(ROOT / file, app / file)
     electron_app = STAGE / "resources/app"
     electron_app.mkdir()
-    for file in ["package.json", "main.cjs", "runtime.cjs", "preload.cjs"]:
+    for file in ["package.json", "main.cjs", "runtime.cjs", "preload.cjs", "updater.cjs", "atualizar.cmd"]:
         shutil.copy2(DESKTOP / file, electron_app / file)
     # Do not ship build/test dependencies as runtime requirements.
     (electron_app / "package.json").write_text(json.dumps({key: value for key, value in META.items()

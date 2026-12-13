@@ -82,6 +82,32 @@ arquivos exportados. O botão **Imprimir** abre o PDF original no visualizador
 embarcado; a impressão física depende do driver e das configurações da
 impressora. O pacote não inclui drivers de impressão.
 
+## Atualizações
+
+Ao abrir, o aplicativo empacotado consulta em segundo plano a última release de
+[`gabe-martins/pagels-certificados-releases`](https://github.com/gabe-martins/pagels-certificados-releases)
+(repositório público, só com os pacotes). Havendo versão maior, pede aprovação,
+baixa, confere o SHA-256, fecha, troca os arquivos e reabre. `data/` e `exports/`
+nunca são copiados nem apagados. Se a cópia falhar, a versão anterior é restaurada.
+Erros ficam em `data/logs/update.log`.
+
+Para publicar, gere o pacote e crie a release:
+
+```bash
+bash gerar_pacote_windows.sh 1.3.0
+zip=outputs/windows/Pagels-Certificados-1.3.0-windows-x64-portable.zip
+gh release create v1.3.0 "$zip" "$zip.sha256" -R gabe-martins/pagels-certificados-releases \
+  --title "Pagels Certificados 1.3.0" --notes "O que mudou"
+```
+
+- A tag deve ser `vX.Y.Z`, igual à versão do pacote. Drafts, pré-releases e outros
+  formatos são ignorados.
+- Os dois arquivos são obrigatórios: `Pagels-Certificados-X.Y.Z-windows-x64-portable.zip`
+  e o mesmo nome com `.sha256`.
+- O título e as notas aparecem para o usuário na janela de aprovação.
+- O SHA-256 detecta download corrompido, mas vem da mesma release: quem puder
+  publicar nesse repositório pode distribuir código. Proteja a conta com 2FA.
+
 ## Implementação
 
 Electron fornece a janela e o Chromium embarcado. O processo principal inicia
@@ -94,7 +120,8 @@ Cada execução usa uma credencial aleatória, entregue ao Python por stdin e
 acrescentada apenas às requisições para sua origem local. Acesso à API sem essa
 credencial é recusado. O renderer usa sandbox, isolamento de contexto e não tem
 Node. Permissões adicionais, navegação externa e requisições de rede externa
-são bloqueadas. Somente os recursos internos do visualizador PDF são liberados
+da janela são bloqueadas; só o processo principal acessa o GitHub para procurar
+atualizações. Somente os recursos internos do visualizador PDF são liberados
 além da origem local, blobs da aplicação e URLs de dados.
 
 Uma trava por pasta impede duas instâncias concorrentes. Ao fechar, stdin pede
@@ -148,7 +175,7 @@ desenvolvimento; o pacote final sempre usa a pasta do executável e seu Python.
 ## Verificação
 
 ```bash
-.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q tests
 npm --prefix desktop test
 npm --prefix desktop run test:desktop
 ```

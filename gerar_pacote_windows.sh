@@ -22,11 +22,9 @@ if [ "$versao" != "$atual" ]; then
   passo "Versão $atual -> $versao"
   (cd desktop && npm version "$versao" --no-git-tag-version >/dev/null)
   antiga=${atual//./\\.}
-  sed -i "s/\"$antiga\"/\"$versao\"/" desktop/preload.cjs
   sed -i "s/portátil $antiga/portátil $versao/" README.md desktop/LEIA-ME.txt
   sed -i "s/Certificados-$antiga-windows/Certificados-$versao-windows/; s/^versão $antiga\./versão $versao./" docs/windows-portable.md
 fi
-grep -q "\"$versao\"" desktop/preload.cjs || falha "desktop/preload.cjs não está na versão $versao."
 
 passo "Dependências"
 [ -x .venv/bin/python ] || python3 -m venv .venv
