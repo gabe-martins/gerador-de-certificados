@@ -85,8 +85,8 @@ impressora. O pacote não inclui drivers de impressão.
 ## Atualizações
 
 Ao abrir, o aplicativo empacotado consulta em segundo plano a última release de
-[`gabe-martins/pagels-certificados-releases`](https://github.com/gabe-martins/pagels-certificados-releases)
-(repositório público, só com os pacotes). Havendo versão maior, pede aprovação,
+[`gabe-martins/gerador-de-certificados`](https://github.com/gabe-martins/gerador-de-certificados/releases).
+O repositório precisa continuar público. Havendo versão maior, pede aprovação,
 baixa, confere o SHA-256, fecha, troca os arquivos e reabre. `data/` e `exports/`
 nunca são copiados nem apagados. Se a cópia falhar, a versão anterior é restaurada.
 Erros ficam em `data/logs/update.log`.
@@ -96,10 +96,13 @@ Para publicar, gere o pacote e crie a release:
 ```bash
 bash gerar_pacote_windows.sh 1.3.0
 zip=outputs/windows/Pagels-Certificados-1.3.0-windows-x64-portable.zip
-gh release create v1.3.0 "$zip" "$zip.sha256" -R gabe-martins/pagels-certificados-releases \
+gh release create v1.3.0 "$zip" "$zip.sha256" --target pagels-windows-portable \
   --title "Pagels Certificados 1.3.0" --notes "O que mudou"
 ```
 
+- Publique aqui somente releases do desktop. Uma release da versão web marcada
+  como a mais recente esconderia a atualização; se precisar criar uma, use
+  `--latest=false`.
 - A tag deve ser `vX.Y.Z`, igual à versão do pacote. Drafts, pré-releases e outros
   formatos são ignorados.
 - Os dois arquivos são obrigatórios: `Pagels-Certificados-X.Y.Z-windows-x64-portable.zip`

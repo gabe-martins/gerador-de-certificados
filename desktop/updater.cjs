@@ -8,8 +8,8 @@ const path = require("node:path");
 const { execFile, spawn } = require("node:child_process");
 const { promisify } = require("node:util");
 
-// Public repository holding only the packages; the source repository is private.
-const RELEASES = "https://api.github.com/repos/gabe-martins/pagels-certificados-releases/releases/latest";
+// Every release of this repository must be a desktop package: "latest" is shared by all branches.
+const RELEASES = "https://api.github.com/repos/gabe-martins/gerador-de-certificados/releases/latest";
 const EXECUTABLE = "Pagels Certificados.exe";
 
 function parse(version) {
