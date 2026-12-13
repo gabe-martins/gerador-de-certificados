@@ -949,7 +949,7 @@ td:last-child {
   min-height: 44px;
 }
 .batch-table td:nth-child(1) {
-  min-width: 190px;
+  min-width: 260px;
 }
 .batch-table td:nth-child(2) {
   min-width: 170px;
@@ -1982,4 +1982,9 @@ label.check {
 label.check input {
   width: 20px;
   min-height: 20px;
+}
+.row-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
