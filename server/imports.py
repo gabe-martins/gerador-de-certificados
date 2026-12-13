@@ -115,23 +115,16 @@ def parse_import(content, name, defaults, profile):
     return rows
 
 
-def template_headers(profile):
-    return [h for h in HEADERS if h != "genero" or profile.public()["has_gender"]]
-
-
 def template_xlsx(profile):
     wb = Workbook()
     ws = wb.active
     ws.title = "Participantes"
-    headers = template_headers(profile)
-    ws.append(headers)
-    for col in "ABCDEF"[:len(headers)]:
+    ws.append(HEADERS)
+    for col in "ABCDEF":
         ws.column_dimensions[col].width = 28 if col in "AB" else 20
     ws.freeze_panes = "A2"
     guide = wb.create_sheet("Instruções")
-    for text in ["Preencha a aba Participantes; uma linha por participante.", "Campos vazios herdam os dados do evento na aplicação.", "Data: DD/MM/AAAA ou AAAA-MM-DD. Sem fórmulas.", "Na coluna modelo_id, use um dos identificadores abaixo:"]:
-        if text.startswith("Na coluna") and "genero" in headers:
-            guide.append(["Na coluna genero, use aluno ou aluna."])
+    for text in ["Preencha a aba Participantes; uma linha por participante.", "Campos vazios herdam os dados do evento na aplicação.", "Data: DD/MM/AAAA ou AAAA-MM-DD. Sem fórmulas.", "Na coluna genero, use aluno ou aluna (vazio: o padrão do evento).", "Na coluna modelo_id, use um dos identificadores abaixo:"]:
         guide.append([text])
     for model in profile.models.values():
         guide.append([model["id"], model["label"]])

@@ -64,7 +64,6 @@ class Profile:
                 ("id", "name", "short_name", "tagline", "accent_color", "labels", "default_model", "timezone")} | {
             "logo_url": f"/api/perfil/logo?v={self.version}" if self.config.get("logo") else None,
             "paper": {key: self.meta["page"][key] for key in ("width_mm", "height_mm", "orientation")},
-            "has_gender": "f" in self.meta.get("variants", {}),
         }
 
 
