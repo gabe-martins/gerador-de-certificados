@@ -7,7 +7,8 @@ COMO ABRIR
 3. Preencha os dados do aluno, confira a prévia e clique em Emitir certificado.
 
 Não precisa instalar Python, Node, navegador, Docker ou WebView2.
-Não precisa de internet durante o uso nem de uma conta de administrador.
+Não precisa de internet durante o uso (só para procurar atualizações) nem de
+uma conta de administrador.
 Não execute diretamente de dentro do ZIP e não separe o EXE dos demais arquivos.
 O executável não tem assinatura digital comercial. A política do Windows da
 sua organização pode exigir autorização do administrador para executá-lo.
@@ -55,7 +56,11 @@ restaurar modelos de outra versão exige conferir o perfil e a compatibilidade.
 O backup é complementar à cópia da pasta inteira com o aplicativo fechado.
 
 ATUALIZAR
-Faça backup. Feche o aplicativo. Extraia a nova versão em outra pasta e abra.
+Com internet, o aplicativo avisa ao abrir quando há versão nova. Clique em
+"Atualizar agora": ele baixa, fecha, troca os arquivos e reabre. Seu histórico
+continua na pasta data. "Mais tarde" mantém a versão atual. Faça backup antes.
+
+Para atualizar à mão: faça backup. Feche o aplicativo. Extraia a nova versão em outra pasta e abra.
 Quando ela perguntar se você já usava uma versão anterior, clique em
 "Escolher a pasta anterior" e selecione a pasta antiga. O histórico, os PDFs e
 as preferências são copiados; a pasta antiga não é alterada. Mantenha-a até

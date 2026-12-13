@@ -1,5 +1,11 @@
 # Histórico da edição desktop
 
+## 1.3.0
+
+- Ao abrir, o aplicativo avisa quando há versão nova e, com a sua aprovação,
+  baixa, confere e instala, preservando `data/` e `exports/`.
+- Quem usa a 1.2.0 ou anterior precisa atualizar à mão uma última vez.
+
 ## 1.2.0
 
 - Configurações permite trocar a assinatura do certificado (PNG ou JPG), com

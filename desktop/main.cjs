@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
 const readline = require("node:readline");
 const { portablePaths, prepareDirectories, hasHistory, importData, isLocalURL, allowRequest, isCertificatePDF } = require("./runtime.cjs");
+const updater = require("./updater.cjs");
 
 app.setName("Pagels Certificados");
 app.commandLine.appendSwitch("lang", "pt-BR");
@@ -169,6 +170,54 @@ async function offerImport() {
   return true;
 }
 
+function logUpdate(message) {
+  fs.appendFileSync(path.join(paths.logs, "update.log"), `${new Date().toISOString()} ${message}\n`);
+}
+
+// Never awaited by boot: opening the app does not depend on the network.
+async function offerUpdate() {
+  let update;
+  try {
+    update = await updater.latest(app.getVersion());
+  } catch (error) {
+    logUpdate(`Verificação: ${error.message}`);
+  }
+  if (!update || !mainWindow) return;
+  const notes = update.notes.length > 1500 ? `${update.notes.slice(0, 1500)}…` : update.notes;
+  const answer = await dialog.showMessageBox(mainWindow, {
+    type: "info", title: "Atualização disponível", message: update.title,
+    detail: `Versão instalada: ${app.getVersion()}\nNova versão: ${update.version}\n\n${notes}`,
+    buttons: ["Atualizar agora", "Mais tarde"], defaultId: 1, cancelId: 1, noLink: true,
+  });
+  if (answer.response !== 0 || !mainWindow) return;
+  const title = mainWindow.getTitle();
+  try {
+    let shown;
+    const ready = await updater.prepare(update, (fraction) => {
+      const percent = Math.floor(fraction * 100);
+      if (percent === shown || !mainWindow) return;
+      shown = percent;
+      mainWindow.setProgressBar(fraction);
+      mainWindow.setTitle(percent < 100 ? `Baixando atualização… ${percent}%` : "Preparando atualização…");
+    });
+    if (!mainWindow) return;
+    const restart = await dialog.showMessageBox(mainWindow, {
+      type: "question", title: "Atualização pronta", message: "O aplicativo vai fechar e reabrir.",
+      detail: "Uma lista de lote ainda não emitida será perdida. Seus certificados salvos são preservados.",
+      buttons: ["Reiniciar agora", "Cancelar"], defaultId: 1, cancelId: 1, noLink: true,
+    });
+    if (restart.response !== 0) return;
+    await updater.install(ready, root, path.join(paths.logs, "update.log"));
+    app.quit();
+  } catch (error) {
+    logUpdate(`Instalação: ${error.message}`);
+    dialog.showErrorBox("Não foi possível atualizar", `${error.message}\n\nO aplicativo continua na versão atual.`);
+  } finally {
+    mainWindow?.setProgressBar(-1);
+    mainWindow?.setTitle(title);
+  }
+}
+
 async function boot() {
   if (directoryError) {
     dialog.showErrorBox("Pasta sem permissão de gravação", "Extraia o ZIP para uma pasta em que você possa salvar arquivos, como Documentos. Mantenha todos os arquivos juntos.\n\n" + directoryError.message);
@@ -192,13 +241,17 @@ async function boot() {
     minWidth: 900, minHeight: 660, backgroundColor: "#f5f5f4", show: false,
     icon: path.join(appRoot, "profiles/pagels-jiu-jitsu/assets/logo.jpg"),
     webPreferences: { preload: path.join(__dirname, "preload.cjs"),
-      contextIsolation: true, nodeIntegration: false, sandbox: true, plugins: true },
+      contextIsolation: true, nodeIntegration: false, sandbox: true, plugins: true,
+      additionalArguments: [`--app-version=${app.getVersion()}`] },
   });
   secureWindow(mainWindow);
   createMenu();
   mainWindow.once("ready-to-show", () => mainWindow.show());
   mainWindow.on("closed", () => { mainWindow = null; app.quit(); });
   await mainWindow.loadURL(origin);
+  if (app.isPackaged && process.platform === "win32") {
+    offerUpdate().catch((error) => logUpdate(error.message));
+  }
 }
 
 app.whenReady().then(boot).catch((error) => {
